@@ -11,7 +11,7 @@
           <input type="text" class="form-control" id="wechat" name="info[wechat]" value="<%= info.wechat %>">
           <div style="margin: 10px 0 10px 0;"></div>
           <label for="phone">电话号码</label>
-          <input type="tel" class="form-control" id="phone" name="info[phone]" value="<%= info.phone %>">
+          <input type="text" class="form-control" id="phone" name="info[phone]" value="<%= info.phone %>">
         </div>
       </div>
 
@@ -69,7 +69,7 @@
         <h4 class="card-header simhei">验证码</h4>
           <div class="card-body">
             <label for="notice">验证码</label>
-          <input type="text" class="form-control" id="access_code" name="info[access_code]" value="<%= info.access_code %>" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <input type="text" class="form-control" id="access_code" name="info[access_code]" value="<%= info.access_code %>">
           <div style="margin: 8px 0 8px 0;"></div>
           <span class="radio">
             <label><input type="radio" name="info[enable_access_code]" value="y" <% if (info.enable_access_code) { %> checked <% } %> >需要验证码</label>
