@@ -300,3 +300,80 @@ body {
   /* Start with overflow hidden for the auto-expansion */
   overflow-y: hidden;
 }
+
+/* ---------- Mobile-friendly forms ---------- */
+
+/* 16px+ font on inputs prevents iOS Safari from auto-zooming on focus */
+.form-control {
+  font-size: 1rem;
+  min-height: calc(1.5em + 1rem + 2px);
+  padding: .5rem .75rem;
+}
+
+textarea.form-control {
+  min-height: auto;
+}
+
+@media (max-width: 575.98px) {
+  input.form-control,
+  textarea.form-control,
+  select.form-control {
+    font-size: 16px;
+  }
+
+  .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .jumbotron {
+    padding: 1.5rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .jumbotron h1,
+  .display-4 {
+    font-size: 2rem;
+  }
+
+  .card-body {
+    padding: 1rem;
+  }
+
+  .card-text {
+    font-size: 1.1rem;
+  }
+
+  /* Stack action buttons full-width for easy tapping */
+  .bottom-buttons > div {
+    display: block !important;
+  }
+
+  .bottom-buttons .btn {
+    display: block;
+    width: 100%;
+    margin-bottom: .75rem;
+  }
+
+  .bottom-buttons .hspace {
+    display: none;
+  }
+
+  .btn-xlg {
+    font-size: 1.25rem;
+    padding: .65rem 1rem;
+  }
+
+  /* Bigger tap targets for radio options */
+  .radio label {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .35rem 0;
+  }
+
+  .radio input[type="radio"] {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+}
