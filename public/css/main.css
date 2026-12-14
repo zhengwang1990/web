@@ -354,3 +354,14 @@ body {
     font-weight: 400;
   }
 }
+
+/* Phones: radio buttons/checkboxes a bit larger than the label text, with a gap
+   before the label. */
+@media (max-width: 575.98px) {
+  input[type="radio"],
+  input[type="checkbox"] {
+    width: 1.2em;
+    height: 1.2em;
+    margin: 0 0.4em 0 0;
+  }
+}

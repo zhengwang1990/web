@@ -82,8 +82,13 @@ http://vladimirkudinov.com
 #tooltip {
   position: absolute;
   display: none;
-  padding: 5px 10px 23px 10px;
+  padding: 5px 10px 3px 10px;
   border: 1px solid #e1e1e1;
+}
+
+#tooltip {
+  height: auto;
+  white-space: nowrap;
 }
 
 /* Links */

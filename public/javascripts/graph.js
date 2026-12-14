@@ -104,10 +104,15 @@ $(document).ready(function () {
 
   // Tooltip #################################################
   function showTooltip(x, y, contents) {
-    $('<div id="tooltip">' + contents + '</div>').css({
+    var tip = $('<div id="tooltip">' + contents + '</div>').css({
       top: y - 16,
       left: x + 20
-    }).appendTo('body').fadeIn();
+    }).appendTo('body');
+    // If it would run off the right edge, show it on the left of the point instead.
+    if (x + 20 + tip.outerWidth() > $(window).scrollLeft() + $(window).width()) {
+      tip.css('left', Math.max(0, x - 20 - tip.outerWidth()));
+    }
+    tip.fadeIn();
   }
 
   var previousPoint = null;
