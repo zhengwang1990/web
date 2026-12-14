@@ -325,3 +325,16 @@ body {
     display: none;
   }
 }
+
+/* Phones: scale all rem-based sizes down 20% (body text 20px -> 16px).
+   Text boxes stay at 16px so iOS Safari doesn't zoom in on focus. */
+@media (max-width: 575.98px) {
+  html {
+    font-size: 12.8px;
+  }
+
+  input.form-control,
+  textarea.form-control {
+    font-size: 16px;
+  }
+}
