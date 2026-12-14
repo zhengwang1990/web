@@ -142,3 +142,31 @@ http://vladimirkudinov.com
   display: block;
   clear: both;
 }
+
+/* Narrow screens: let the charts shrink to the card width */
+@media (max-width: 767.98px) {
+  .graph-container {
+    width: 100%;
+    height: 260px;
+    box-sizing: border-box;
+  }
+
+  .graph-container > div {
+    left: 0;
+    right: 10px;
+    width: auto;
+    height: 240px;
+  }
+
+  .graph-info {
+    width: 100%;
+  }
+
+  #btn-alltime {
+    margin-right: 0;
+  }
+
+  #btn-30day {
+    margin-right: 10px;
+  }
+}

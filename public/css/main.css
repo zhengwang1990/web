@@ -311,3 +311,17 @@ body {
     padding: .5rem 1rem;
   }
 }
+
+/* Phones: wrap bottom action buttons evenly instead of relying on spacer spans */
+@media (max-width: 575.98px) {
+  .bottom-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .75rem;
+  }
+
+  .bottom-buttons .hspace {
+    display: none;
+  }
+}
