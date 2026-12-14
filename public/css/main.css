@@ -326,15 +326,17 @@ body {
   }
 }
 
-/* Phones: scale all rem-based sizes down 20% (body text 20px -> 16px).
+/* Phones: size text as it was before the viewport meta was added, when phones
+   rendered the page 980px wide and scaled it to fit (root 16px * screen/980).
    Text boxes stay at 16px so iOS Safari doesn't zoom in on focus. */
 @media (max-width: 575.98px) {
   html {
-    font-size: 12.8px;
+    font-size: calc(100vw * 16 / 980);
   }
 
   input.form-control,
   textarea.form-control {
     font-size: 16px;
+    padding: 6px 12px;
   }
 }
