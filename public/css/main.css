@@ -3,7 +3,7 @@
 }
 
 .thumbs {
-  width: 80px;
+  width: 5rem;
 }
 
 .ratio-container {
@@ -213,7 +213,7 @@ body {
 
 .progress-span {
   display: inline-block;
-  height: 25px;
+  height: 1.5625rem;
   color: #949494c0;
   vertical-align: middle;
 }
@@ -328,15 +328,9 @@ body {
 
 /* Phones: size text as it was before the viewport meta was added, when phones
    rendered the page 980px wide and scaled it to fit (root 16px * screen/980).
-   Text boxes stay at 16px so iOS Safari doesn't zoom in on focus. */
+   iOS focus-zoom on small text boxes is prevented in the header's viewport script. */
 @media (max-width: 575.98px) {
   html {
     font-size: calc(100vw * 16 / 980);
-  }
-
-  input.form-control,
-  textarea.form-control {
-    font-size: 16px;
-    padding: 6px 12px;
   }
 }
