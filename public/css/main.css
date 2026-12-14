@@ -334,3 +334,23 @@ body {
     font-size: calc(100vw * 16 / 980);
   }
 }
+
+/* Phones: native radio buttons/checkboxes have a fixed 13px size that doesn't follow
+   the scaled text, so scale them like everything else (13px * screen / 980). */
+@media (max-width: 575.98px) {
+  input[type="radio"],
+  input[type="checkbox"] {
+    width: calc(13 * 100vw / 980);
+    height: calc(13 * 100vw / 980);
+    margin: 0 calc(3 * 100vw / 980);
+    vertical-align: middle;
+  }
+}
+
+/* Phones: profile descriptions are h4 headings (weight 500), which look heavy at
+   the small phone text size; use regular weight there. */
+@media (max-width: 575.98px) {
+  .card-body > h4.simsun {
+    font-weight: 400;
+  }
+}

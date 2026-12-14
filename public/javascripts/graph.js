@@ -1,5 +1,12 @@
 $(document).ready(function () {
 
+  // On phones the charts are drawn at the size they had when the page was laid out
+  // 980px wide and scaled to the screen (see graph.css), so scale points and lines too.
+  var scale = window.innerWidth < 576 ? window.innerWidth / 980 : 1;
+  // flot picks the number of ticks from the drawing size; use the unscaled size.
+  var xticks = 0.3 * Math.sqrt($('#graph-30day').width() / scale);
+  var yticks = 0.3 * Math.sqrt($('#graph-30day').height() / scale);
+
   var data_30day = [{color: data_alltime[0].color, data: []}];
   var current = new Date();
   var today = new Date(current.getFullYear()+'/'+(current.getMonth()+1)+'/'+current.getDate()+' UTC').getTime();
@@ -16,24 +23,28 @@ $(document).ready(function () {
     series: {
       points: {
         show: true,
-        radius: 5
+        radius: 5 * scale,
+        lineWidth: 2 * scale
       },
       lines: {
-        show: true
+        show: true,
+        lineWidth: 2 * scale
       },
       shadowSize: 0
     },
     grid: {
       color: '#646464',
       borderColor: 'transparent',
-      borderWidth: 20,
+      borderWidth: 20 * scale,
       hoverable: true
     },
     yaxis: {
-      tickDecimals: 0
+      tickDecimals: 0,
+      ticks: scale < 1 ? yticks : null
     },
     xaxis: {
       mode: "time",
+      ticks: scale < 1 ? xticks : null,
       minTickSize: [1, "day"],
       timeformat: "%m/%d"
     },
@@ -44,24 +55,28 @@ $(document).ready(function () {
     series: {
       points: {
         show: true,
-        radius: radius_alltime
+        radius: radius_alltime * scale,
+        lineWidth: 2 * scale
       },
       lines: {
-        show: true
+        show: true,
+        lineWidth: 2 * scale
       },
       shadowSize: 0
     },
     grid: {
       color: '#646464',
       borderColor: 'transparent',
-      borderWidth: 20,
+      borderWidth: 20 * scale,
       hoverable: true
     },
     yaxis: {
-      tickDecimals: 0
+      tickDecimals: 0,
+      ticks: scale < 1 ? yticks : null
     },
     xaxis: {
       mode: "time",
+      ticks: scale < 1 ? xticks : null,
       minTickSize: [min_tick_size, "day"],
       timeformat: "%m/%d/%Y"
     },
