@@ -8,11 +8,11 @@
       <div class="card-body">
         <label for="name">姓名</label>
         <input type="text" class="form-control" id="name" name="profile[name]" value="<%= profile.name %>">
-        <div style="margin: 10px 0 10px 0;"></div>
+        <div style="margin: 0.625rem 0 0.625rem 0;"></div>
         <label for="description">简介</label>
         <textarea  class="form-control" rows="3" id="description" name="profile[description]"><%= profile.description %></textarea>
         <% if (info.enable_lastday) { %>
-        <div style="margin: 10px 0 10px 0;"></div>
+        <div style="margin: 0.625rem 0 0.625rem 0;"></div>
         <label for="name">最后一天</label>
         <div id="sandbox-container">
           <div class="input-group date mb-3">
@@ -25,7 +25,7 @@
         <% } %>
       </div>
       </div>
-      <div style="margin: 10px 0 10px 0;"></div>
+      <div style="margin: 0.625rem 0 0.625rem 0;"></div>
       <div class="card">
       <h4 class="card-header simhei"> 照片</h4>
       <div class="card-body">
@@ -34,21 +34,21 @@
             <% profile.images.forEach(function(image, j){ %>
             <div class="col-lg-6 col-md-12 image_col">
               <img src="<%= image %>" class="img-thumbnail">
-              <p style="margin-top:10px"> <button class="btn btn-danger btn-lg" type="button">删除</button> </p>
+              <p style="margin-top:0.625rem"> <button class="btn btn-danger btn-lg" type="button">删除</button> </p>
             </div>
             <% }); %>
         </div>
-        <div style="margin: 10px 0 10px 0;"></div>      
+        <div style="margin: 0.625rem 0 0.625rem 0;"></div>      
         <div class="progress">
             <div class="progress-bar" id="image-progress-bar" role="progressbar"></div>
         </div>
-        <div style="margin: 10px 0 10px 0;"></div>
+        <div style="margin: 0.625rem 0 0.625rem 0;"></div>
         <div class="text-center">
             <button class="btn btn-primary btn-lg upload-image-btn" type="button">上传照片</button>
         </div>
       </div>
       </div>
-      <div style="margin: 10px 0 10px 0;"></div>
+      <div style="margin: 0.625rem 0 0.625rem 0;"></div>
       <div class="card">
       <h4 class="card-header simhei">视频</h4>
         <div class="card-body">
@@ -61,15 +61,15 @@
                   <source src="<%= video %>" type="video/mp4">
                 </video>
               </div>              
-              <p style="margin-top:10px"> <button class="btn btn-danger btn-lg" type="button">删除</button> </p>
+              <p style="margin-top:0.625rem"> <button class="btn btn-danger btn-lg" type="button">删除</button> </p>
             </div>
             <% }); %>
           </div>
-        <div style="margin: 10px 0 10px 0;"></div>
+        <div style="margin: 0.625rem 0 0.625rem 0;"></div>
         <div class="progress">
             <div class="progress-bar" id="video-progress-bar" role="progressbar"></div>
         </div>
-        <div style="margin: 10px 0 10px 0;"></div>
+        <div style="margin: 0.625rem 0 0.625rem 0;"></div>
         <div class="text-center">
             <button class="btn btn-primary btn-lg upload-video-btn" type="button">上传视频</button>
         </div>
