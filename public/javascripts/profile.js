@@ -1,3 +1,10 @@
+// Reset the progress bar and file input so the same file can be tried again
+function uploadFailed(type, message) {
+    $("#" + type + "-progress-bar").text("0%").width("0%");
+    $("#upload-" + type + "-input").val(null);
+    alert("错误: " + message);
+}
+
 // =================== [ Images ]==============================================
 var existing_images = new Set();
 $("#image_row img").each(function(){
@@ -92,6 +99,10 @@ $("#upload-image-input").on("change", function(){
                     reloadimage(data);
                 }, 200);
             },
+            error: function(xhr) {
+                clearInterval(progressInterval);
+                uploadFailed("image", xhr.responseText || "上传失败，请重试");
+            },
             xhr: function() {
                 // create an XMLHttpRequest
                 var xhr = new XMLHttpRequest();
@@ -131,7 +142,7 @@ $("#upload-image-input").on("change", function(){
 
 function reloadimage(data){
     if (!data.startsWith("http")) {
-        alert("错误: " + data);
+        uploadFailed("image", data);
         return;
     }
     $("#image-progress-bar").text("0%");
@@ -207,6 +218,10 @@ $("#upload-video-input").on("change", function(){
                     reloadvideo(data);
                 }, 200);
             },
+            error: function(xhr) {
+                clearInterval(progressInterval);
+                uploadFailed("video", xhr.responseText || "上传失败，请重试");
+            },
             xhr: function() {
                 // create an XMLHttpRequest
                 var xhr = new XMLHttpRequest();
@@ -248,7 +263,7 @@ $("#upload-video-input").on("change", function(){
 
 function reloadvideo(data){
     if (!data.startsWith("http")) {
-        alert("错误: " + data);
+        uploadFailed("video", data);
         return;
     }
     $("#video-progress-bar").text("0%");

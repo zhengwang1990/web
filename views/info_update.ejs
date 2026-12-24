@@ -26,7 +26,7 @@
           <span class="radio">
             <label><input type="radio" name="info[show_notice]" value="y" <% if (info.show_notice) { %> checked <% } %> >显示公告</label>
           </span>
-          &nbsp; &nbsp
+          &nbsp; &nbsp;
           <span class="radio">
             <label><input type="radio" name="info[show_notice]" value="" <% if (!info.show_notice) { %> checked <% } %> >不显示公告</label>            
           </span>
@@ -41,7 +41,7 @@
           <span class="radio">
             <label><input type="radio" name="info[allow_like]" value="y" <% if (info.allow_like) { %> checked <% } %> >是</label>
           </span>
-          &nbsp; &nbsp
+          &nbsp; &nbsp;
           <span class="radio">
             <label><input type="radio" name="info[allow_like]" value="" <% if (!info.allow_like) { %> checked <% } %> >否</label>                
           </span>
@@ -56,7 +56,7 @@
           <span class="radio">
             <label><input type="radio" name="info[allow_dislike]" value="y" <% if (info.allow_dislike) { %> checked <% } %> >是</label>
           </span>
-          &nbsp; &nbsp
+          &nbsp; &nbsp;
           <span class="radio">
             <label><input type="radio" name="info[allow_dislike]" value="" <% if (!info.allow_dislike) { %> checked <% } %> >否</label>                
           </span>
@@ -68,13 +68,13 @@
       <div class="card">
         <h4 class="card-header simhei">验证码</h4>
           <div class="card-body">
-            <label for="notice">验证码</label>
+            <label for="access_code">验证码</label>
           <input type="text" class="form-control" id="access_code" name="info[access_code]" value="<%= info.access_code %>" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
           <div style="margin: 0.5rem 0 0.5rem 0;"></div>
           <span class="radio">
             <label><input type="radio" name="info[enable_access_code]" value="y" <% if (info.enable_access_code) { %> checked <% } %> >需要验证码</label>
           </span>
-          &nbsp; &nbsp
+          &nbsp; &nbsp;
           <span class="radio">
             <label><input type="radio" name="info[enable_access_code]" value="" <% if (!info.enable_access_code) { %> checked <% } %> >不需要验证码</label>                
           </span>
@@ -89,7 +89,7 @@
           <span class="radio">
             <label><input type="radio" name="info[enable_lastday]" value="y" <% if (info.enable_lastday) { %> checked <% } %> >是</label>
           </span>
-          &nbsp; &nbsp
+          &nbsp; &nbsp;
           <span class="radio">
             <label><input type="radio" name="info[enable_lastday]" value="" <% if (!info.enable_lastday) { %> checked <% } %> >否</label>                
           </span>
@@ -104,7 +104,7 @@
         <a href="admin" class="btn btn-info btn-xlg"> 返回管理页面 </a>
         <span class="hspace"></span>
         <a href="/logout" class="btn btn-info btn-xlg"> 退出登录 </a>
-        <div>
+      </div>
     </form>
     </div>
     </div>

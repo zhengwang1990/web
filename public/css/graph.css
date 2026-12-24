@@ -214,10 +214,37 @@ http://vladimirkudinov.com
   .tickLabel {
     font-size: calc(12 * 100vw / 980);
   }
+}
 
-  /* flot.pie writes font-size:x-small (10px) inline on its labels */
-  .pieLabel > div {
-    font-size: calc(10 * 100vw / 980) !important;
-    padding: 0 !important;
-  }
+/* Visit totals, left of the 30-day/1-year buttons */
+.visit-summary {
+  float: left;
+  font-size: 1rem;
+  line-height: 2rem;
+  color: #646464;
+}
+
+/* Visit sources: horizontal bars */
+.source-chart {
+  display: grid;
+  grid-template-columns: max-content 1fr max-content;
+  gap: .5rem 1rem;
+  align-items: center;
+  max-width: 625px;
+  margin: 0 auto;
+  font-size: 1rem;
+  color: #646464;
+}
+
+.source-bar {
+  display: block;
+  height: 1rem;
+  min-width: 2px;
+  background: #77b7c5;
+  border-radius: 0 .25rem .25rem 0;
+}
+
+.source-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }

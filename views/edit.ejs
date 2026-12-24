@@ -13,7 +13,7 @@
         <textarea  class="form-control" rows="3" id="description" name="profile[description]"><%= profile.description %></textarea>
         <% if (info.enable_lastday) { %>
         <div style="margin: 0.625rem 0 0.625rem 0;"></div>
-        <label for="name">最后一天</label>
+        <label for="lastday">最后一天</label>
         <div id="sandbox-container">
           <div class="input-group date mb-3">
             <div class="input-group-prepend">
@@ -85,7 +85,7 @@
       <a href="/admin#<%= profile._id %>" class="btn btn-info btn-xlg"> 返回管理页面 </a>
       <span class="hspace"></span>
       <a href="/logout" class="btn btn-info btn-xlg"> 退出登录 </a>
-      <div>
+      </div>
     </form>
     </div>
     </div>
@@ -93,7 +93,6 @@
     <input id="upload-image-input" type="file" name="uploads[]" accept="image/*">
     <input id="upload-video-input" type="file" name="uploads[]" accept="video/*">
     <script src="https://code.jquery.com/jquery-2.2.4.min.js" integrity="sha256-BbhdlvQf/xTY9gja0Dq3HiwQF8LaCRTXxZKRutelT44=" crossorigin="anonymous"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
     <script src="/javascripts/bootstrap-datepicker.js"></script>
     <script src="/javascripts/bootstrap-datepicker.zh-CN.min.js"></script>
     <script src="/javascripts/profile.js"></script>

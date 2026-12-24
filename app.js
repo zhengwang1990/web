@@ -6,6 +6,7 @@ var express        = require('express'),
     path           = require('path'),
     {formidable}   = require('formidable'),
     fs             = require('fs'),
+    crypto         = require('crypto'),
     passport       = require('passport'),
     LocalStrategy  = require('passport-local'),
     session        = require('express-session'),
@@ -27,8 +28,10 @@ var Profile = require('./models/profile'),
 
 mongoose.connect(process.env.MONGODB).catch(err => console.log(err));
 
-var pieColors = ['#77b7c5', '#81B2AC', '#b184e8', '#e07f67', '#549abf',
-     '#798584', '#cf8091', '#c474c0', '#ff8811'];
+// number of rows in the visit source chart
+const MAX_SOURCES = 10;
+// how many days of visit sources to keep
+const SOURCE_DAYS = 10;
 
 app.use(express.urlencoded({extended: true}));
 app.use(methodOverride('_method'));
@@ -54,7 +57,8 @@ app.use(cookieParser());
 
 // passport configuration
 app.use(session({
-  secret: 'Any text which makes a secret',
+  // sessions live in memory and end with the process, so a new secret per start is fine
+  secret: crypto.randomBytes(32).toString('hex'),
   resave: false,
   saveUninitialized: false
 }));
@@ -96,7 +100,13 @@ const poems = ['十年一觉扬州梦，赢得青楼薄幸名 --- 杜牧',
                '罗襦宝带为君解，燕歌赵舞为君开 --- 卢照邻'];
 const title = process.env.TITLE;
 const header = process.env.HEADER;
-const ref_access_cookie = 'c%3ZX$CYeBA*ecxdldi@poGYojvgdf'
+// key for the access cookie; a new one per start means visitors re-enter the code after a restart
+const access_key = crypto.randomBytes(32);
+
+// The cookie depends on the access code, so changing the code also expires old cookies
+function getAccessCookie(info) {
+  return crypto.createHmac('sha256', access_key).update(String(info.access_code)).digest('hex');
+}
 
 // Reload geoip data in memory whenever the data files change
 geoip.startWatchingDataUpdate(err => {
@@ -191,7 +201,7 @@ app.get('/', async function(req, res) {
   var info = await Info.findOne({});
   var access_cookie = req.cookies['access'];
   if (!info.enable_access_code ||
-      access_cookie == ref_access_cookie) {
+      access_cookie == getAccessCookie(info)) {
     await renderHomePage(req, res, info);
   } else {
     if (access_cookie != null) {
@@ -205,7 +215,7 @@ app.post('/access', async function(req, res) {
   var info = await Info.findOne({});
   var access_code = req.body.access_code;
   if (access_code == info.access_code) {
-    res.cookie('access', ref_access_cookie, {maxAge: 21600000});
+    res.cookie('access', getAccessCookie(info), {maxAge: 21600000, httpOnly: true, sameSite: 'lax'});
   } else {
     req.flash('error', '验证码不正确');
   }
@@ -221,7 +231,9 @@ function renderAccessPage(req, res, info) {
 
 async function renderHomePage(req, res, info) {
   // update stat
-  updateStat(req).catch(err => console.log(err));
+  if (!isBot(req)) {
+    updateStat(req).catch(err => console.log(err));
+  }
   var profiles = await Profile.find({});
   logRequest(req, 'Render home page');
   var poem = poems[Math.floor(Math.random()*poems.length)];
@@ -230,23 +242,28 @@ async function renderHomePage(req, res, info) {
               header: header, title: title});
 }
 
+// Bots, link previews and scripts that identify themselves (or send no user agent).
+// Cubot is a phone brand, not a bot.
+const BOT_PATTERN = /(?<!cu)bot|crawl|spider|slurp|facebookexternalhit|headless|lighthouse|curl|wget|python|go-http-client|\+https?:/i;
+function isBot(req) {
+  var agent = req.headers['user-agent'];
+  return !agent || BOT_PATTERN.test(agent);
+}
+
 async function updateStat(req) {
   var today = moment.tz('America/Los_Angeles').format('YYYY/MM/DD UTC');
-  var stat = await Stat.findOne({});
-  var value = stat.homepage.get(today);
-  if (!value) {
-    stat.homepage.set(today, 1);
-  } else {
-    stat.homepage.set(today, value+1);
-  }
+  // atomic update, so simultaneous visits don't overwrite each other
+  var update = {$inc: {['homepage.' + today]: 1}};
   var city = getCity(req);
   if (city) {
-    stat.cities.push(city);
-    while (stat.cities.length > 1000) {
-      stat.cities.shift();
-    }
+    update.$push = {sources: {city: city, time: new Date()}};
   }
-  await stat.save();
+  await Stat.updateOne({}, update);
+  await Stat.updateOne({}, {$pull: {sources: {time: {$lt: sourceCutoff()}}}});
+}
+
+function sourceCutoff() {
+  return new Date(Date.now() - SOURCE_DAYS * 24 * 60 * 60 * 1000);
 }
 
 // admin page
@@ -255,17 +272,19 @@ app.get('/admin', isLoggedIn, async function(req, res) {
   var info = await Info.findOne({});
   var stat = await Stat.findOne({});
   var current = moment.tz('America/Los_Angeles').add(1, 'day');
-  var visit = new Map();
+  // [timestamp, visits] per day, oldest first; days without visits count as 0
+  var visit = [];
   for(var i = 0; i < 365; i++) {
     var key = current.add(-1, 'day').format('YYYY/MM/DD UTC');
-    var value = stat.homepage.get(key);
-    if (value) {
-      visit.set(key, value);
-    }
+    visit.unshift([new Date(key).getTime(), stat.homepage.get(key) || 0]);
   }
+  // skip the days before the first recorded visit
+  var first = visit.findIndex(d => d[1] > 0);
+  visit = first < 0 ? visit.slice(-30) : visit.slice(Math.min(first, visit.length - 30));
   var cities = new Map();
-  for(var i = 0; i < stat.cities.length; i++) {
-    var city = stat.cities[i];
+  var recent = stat.sources.filter(s => s.time >= sourceCutoff());
+  for(var i = 0; i < recent.length; i++) {
+    var city = recent[i].city;
     var value = cities.get(city)
     if (!value) {
       cities.set(city, 1);
@@ -278,8 +297,10 @@ app.get('/admin', isLoggedIn, async function(req, res) {
     cityData.push({'label': label, 'data': data});
   });
   cityData.sort(function(a, b) {return b.data - a.data});
-  for (var i = 0; i < cityData.length; i++) {
-    cityData[i].color = pieColors[i % pieColors.length];
+  // show the top sources and group the rest
+  if (cityData.length > MAX_SOURCES) {
+    var rest = cityData.splice(MAX_SOURCES - 1);
+    cityData.push({'label': '其他', 'data': rest.reduce((sum, c) => sum + c.data, 0)});
   }
   res.render('admin.ejs',
              {profiles: profiles, info: info, visit: visit,
@@ -302,8 +323,10 @@ app.put('/info_update', isLoggedIn, async function(req, res) {
   req.body.info.enable_lastday = Boolean(req.body.info.enable_lastday);
   try {
     await info.updateOne(req.body.info);
+    req.flash('success', '基本信息已保存');
   } catch (err) {
     console.log(err);
+    req.flash('error', '保存失败，请重试');
   }
   res.redirect('/admin');
 });
@@ -337,8 +360,10 @@ function upload_to_cloudinary(res, form, format) {
   form.on('file', function(field, file) {
     var filepath = path.join(UPLOAD_DIR, path.basename(file.originalFilename));
     fs.rename(file.filepath, filepath, (err) => {
-      if (err) throw err;
-      const filesize = fs.statSync(filepath).size;
+      if (err) {
+        console.log(err);
+        return res.status(500).send(err.message);
+      }
       var date_str = new Date().toISOString().replace(/\T.+/, '').replace(/-/g, '');
       console.log('Uploading ' + filepath + ' to cloudinary');
       cloudinary.uploader.upload(
@@ -372,7 +397,10 @@ function upload_to_imagekit(res, form, format) {
   form.on('file', function(field, file) {
     var filepath = path.join(UPLOAD_DIR, path.basename(file.originalFilename));
     fs.rename(file.filepath, filepath, (err) => {
-      if (err) throw err;
+      if (err) {
+        console.log(err);
+        return res.status(500).send(err.message);
+      }
       var date_str = new Date().toISOString().replace(/\T.+/, '').replace(/-/g, '');
       const filename = path.basename(filepath);
       const tags = [date_str];
@@ -444,6 +472,9 @@ app.post('/delete_asset', isLoggedIn, function(req, res) {
   res.sendStatus(204);
 });
 
+// Legacy code, currently not used: createFile (Google Drive) and createVideo (YouTube)
+// below are not called anywhere. Kept, with the googleapis package, for possible future use.
+
 // [Deprecated] Create file in Google Drive
 async function createFile(auth, filename, filepath, res) {
   const filesize = fs.statSync(filepath).size;
@@ -496,6 +527,7 @@ async function createVideo(auth, filename, filepath, res) {
 // edit profile GET form
 app.get('/edit/:id', isLoggedIn, async function(req, res) {
   var profile = await Profile.findById(req.params.id);
+  if (!profile) return res.redirect('/admin');
   var info = await Info.findOne({});
   res.render('edit.ejs', {profile: profile, title: title, info: info});
 });
@@ -568,6 +600,7 @@ app.put('/:id', isLoggedIn, async function(req, res) {
     req.body.profile.videos = [];
   }
   var profile = await Profile.findById(req.params.id);
+  if (!profile) return res.redirect('/admin');
   var name = profile.name;
   if (req.body.profile.name != name) {
     req.body.profile.likes = 0;

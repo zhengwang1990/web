@@ -5,7 +5,8 @@ var statSchema = new mongoose.Schema({
     type: Map,
     of: Number
   },
-  cities: [String]
+  // where each recent visit came from; entries older than SOURCE_DAYS (app.js) are removed
+  sources: [{_id: false, city: String, time: Date}]
 });
 
 module.exports = mongoose.model("Stat", statSchema);

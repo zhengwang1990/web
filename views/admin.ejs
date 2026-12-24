@@ -9,7 +9,9 @@
     <div class="card">
       <h4 class="card-header simhei">访问次数</h4>
       <div class="card-body">
+        <% var sumVisits = days => visit.slice(-days).reduce((sum, d) => sum + d[1], 0); %>
         <div class="graph-info">
+          <span class="visit-summary">今天 <b><%= sumVisits(1) %></b> · 7天 <b><%= sumVisits(7) %></b> · 30天 <b><%= sumVisits(30) %></b> · 1年 <b><%= sumVisits(365) %></b></span>
           <button id="btn-alltime" type="button" class="btn-sm btn-outline-primary">1年</button>
           <button id="btn-30day" type="button" class="btn-sm btn-outline-primary active">30天</button>
         </div>
@@ -26,8 +28,15 @@
     <div class="card">
       <h4 class="card-header simhei">访问来源</h4>
       <div class="card-body">
-        <div class="graph-container">
-          <div id="piechart"></div>
+        <% var sourceTotal = cityData.reduce((sum, c) => sum + c.data, 0); %>
+        <% var sourceMax = Math.max(...cityData.map(c => c.data)); %>
+        <% if (!cityData.length) { %> 暂无数据 <% } %>
+        <div class="source-chart">
+          <% cityData.forEach(function(c){ %>
+          <span class="source-label"><%= c.label %></span>
+          <span class="source-track"><span class="source-bar" style="width: <%= (c.data / sourceMax * 100).toFixed(1) %>%"></span></span>
+          <span class="source-value"><%= c.data %>次 · <%= (c.data / sourceTotal * 100).toFixed(1) %>%</span>
+          <% }); %>
         </div>
       </div>
     </div>
@@ -41,12 +50,12 @@
         <p> 微信号: <%= info.wechat %> </p>
         <p> 电话号码: <%= info.phone %> </p>
         <p> 公告： <%= info.notice %> </p>
-        <p> 显示公告： <% if (info.show_notice) { %> 是 <% } else { %> 否 <% } %></p>
-        <p> 允许点赞： <% if (info.allow_like) { %> 是 <% } else { %> 否 <% } %></p>
-        <p> 允许差评： <% if (info.allow_dislike) { %> 是 <% } else { %> 否 <% } %></p>
+        <p> 显示公告： <span class="badge badge-<%= info.show_notice ? 'success' : 'secondary' %> yes-no"><%= info.show_notice ? '是' : '否' %></span></p>
+        <p> 允许点赞： <span class="badge badge-<%= info.allow_like ? 'success' : 'secondary' %> yes-no"><%= info.allow_like ? '是' : '否' %></span></p>
+        <p> 允许差评： <span class="badge badge-<%= info.allow_dislike ? 'success' : 'secondary' %> yes-no"><%= info.allow_dislike ? '是' : '否' %></span></p>
         <p> 验证码： <%= info.access_code %></p>
-        <p> 需要验证码： <% if (info.enable_access_code) { %> 是 <% } else { %> 否 <% } %></p>
-        <p> 显示最后一天： <% if (info.enable_lastday) { %> 是 <% } else { %> 否 <% } %></p>
+        <p> 需要验证码： <span class="badge badge-<%= info.enable_access_code ? 'success' : 'secondary' %> yes-no"><%= info.enable_access_code ? '是' : '否' %></span></p>
+        <p> 显示最后一天： <span class="badge badge-<%= info.enable_lastday ? 'success' : 'secondary' %> yes-no"><%= info.enable_lastday ? '是' : '否' %></span></p>
         <hr>
         <div class="text-center">
           <a href="info_update" class="btn btn-success btn-lg"> 修改基本信息 </a>
@@ -57,7 +66,7 @@
   <div style="margin: 1.5625rem 0 1.5625rem 0;"></div>
 
   <% profiles.forEach(function(profile, i){ %>
-  <div class="card">
+  <div class="card" id="<%= profile._id %>">
     <h4 class="card-header simhei zero-padding">
       <span class="left-card-header"><b><%= i+1 %></b></span>
       <span class="right-card-header"><%= profile.name %></span>
@@ -102,7 +111,7 @@
           <div class="row text-center">
             <% profile.images.forEach(function(image, j){ %>
             <div class="col-lg-6 col-md-12">
-              <p> <img src="<%= image %>" class="img-thumbnail"> </p>
+              <p> <img src="<%= image %>" class="img-thumbnail" alt="<%= profile.name %>"> </p>
             </div>
             <% }); %>
           </div>
@@ -132,7 +141,7 @@
     <div class="text-center">
       <a href="/edit/<%= profile._id %>" class="btn btn-success btn-lg"> 修改资料 </a>
       <span class="hspace"></span>
-      <form action="/<%= profile._id %>?_method=DELETE" method="POST" style="display:inline">
+      <form action="/<%= profile._id %>?_method=DELETE" method="POST" style="display:inline" onsubmit="return confirm('确定要删除这份资料吗？照片和视频也会一并删除，无法恢复。')">
         <input type="submit" class="btn btn-danger btn-lg" value="删除资料">
       </form>
     </div>
@@ -150,22 +159,11 @@
   </div>
 
   <script>
-    var data_alltime = [{
-    data: [<% visit.forEach(function(value, key){ %>
-    [<%= (new Date(key)).getTime() %>, <%= value %>],
-    <% }); %>],
-    color: '#77b7c5'
-    }];
-  </script>
-  <script>
-    var city_data = [<% cityData.forEach(function(value){ %>
-    {label: "<%= value.label %>", data: <%= value.data %>, color: "<%= value.color %>"},
-    <% }); %>];
+    var data_alltime = [{data: <%- JSON.stringify(visit) %>, color: '#77b7c5'}];
   </script>
   <script src="https://code.jquery.com/jquery-2.2.4.min.js" integrity="sha256-BbhdlvQf/xTY9gja0Dq3HiwQF8LaCRTXxZKRutelT44=" crossorigin="anonymous"></script>
   <script src="/javascripts/jquery.flot.js"></script>
   <script src="/javascripts/jquery.flot.time.js"></script>
-  <script src="/javascripts/jquery.flot.pie.js"></script>
   <script src="/javascripts/graph.js"></script>
   <script src="/javascripts/lastday.js"></script>
   <%- include ("partials/footer.ejs") %>

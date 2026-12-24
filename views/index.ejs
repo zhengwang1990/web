@@ -65,7 +65,7 @@
             <% profile.images.forEach(function(image, j){ %>
             <div class="col-lg-6 col-md-12">
               <p id="<%= "para" + String(i) + "_" + String(j) %>">
-                <img src="<%= image %>" class="img-thumbnail">
+                <img src="<%= image %>" class="img-thumbnail" alt="<%= profile.name %>" loading="lazy">
               </p>
             </div>
             <% }); %>

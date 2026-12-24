@@ -7,14 +7,8 @@ $(document).ready(function () {
   var xticks = 0.3 * Math.sqrt($('#graph-30day').width() / scale);
   var yticks = 0.3 * Math.sqrt($('#graph-30day').height() / scale);
 
-  var data_30day = [{color: data_alltime[0].color, data: []}];
-  var current = new Date();
-  var today = new Date(current.getFullYear()+'/'+(current.getMonth()+1)+'/'+current.getDate()+' UTC').getTime();
-  data_alltime[0].data.forEach(function (d) {
-    if ((today - d[0]) < 86400000 * 30) {
-      data_30day[0].data.push(d);
-    }
-  });
+  // one entry per day, oldest first
+  var data_30day = [{color: data_alltime[0].color, data: data_alltime[0].data.slice(-30)}];
   var radius_alltime = Math.max(Math.min(5, 5*30/data_alltime[0].data.length), 1);
   var min_tick_size = Math.max(Math.floor(data_alltime[0].data.length/6), 1);
 
@@ -28,7 +22,8 @@ $(document).ready(function () {
       },
       lines: {
         show: true,
-        lineWidth: 2 * scale
+        lineWidth: 2 * scale,
+        fill: 0.15
       },
       shadowSize: 0
     },
@@ -39,6 +34,7 @@ $(document).ready(function () {
       hoverable: true
     },
     yaxis: {
+      min: 0,
       tickDecimals: 0,
       ticks: scale < 1 ? yticks : null
     },
@@ -60,7 +56,8 @@ $(document).ready(function () {
       },
       lines: {
         show: true,
-        lineWidth: 2 * scale
+        lineWidth: 2 * scale,
+        fill: 0.15
       },
       shadowSize: 0
     },
@@ -71,6 +68,7 @@ $(document).ready(function () {
       hoverable: true
     },
     yaxis: {
+      min: 0,
       tickDecimals: 0,
       ticks: scale < 1 ? yticks : null
     },
@@ -129,42 +127,6 @@ $(document).ready(function () {
     } else {
       $('#tooltip').remove();
       previousPoint = null;
-    }
-  });
-
-  $.plot('#piechart', city_data, {
-    series: {
-      pie: {
-        show: true,
-        innerRadius: 0.5,
-        label: {
-          threshold: 0.03
-        },
-        combine: {
-          color: '#d66b84',
-          threshold: 0.01
-        }
-      }
-    },
-    legend: {
-      show: false
-    },
-    grid: {
-      hoverable: true,
-    }
-  });
-
-  var previousIndex = null;
-  $('#piechart').bind('plothover', function (event, pos, item) {
-    if (item) {
-      if (previousIndex != item.seriesIndex) {
-        previousIndex = item.seriesIndex;
-        $('#tooltip').remove();
-        showTooltip(pos.pageX, pos.pageY, item.datapoint[0].toFixed(0) +'%来自' + item.series.label + '的访问');
-      }
-    } else {
-      $('#tooltip').remove();
-      previousIndex = null;
     }
   });
 
