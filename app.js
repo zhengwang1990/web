@@ -175,29 +175,46 @@ const US_STATES = {
 };
 const countryNames = new Intl.DisplayNames(['en'], {type: 'region'});
 
-function getCity(req) {
-  // Prefer Cloudflare's location. cf-region-code is only sent when "Add visitor location
+function getCountryName(code) {
+  try {
+    return countryNames.of(code);
+  } catch (e) {
+    return code;
+  }
+}
+
+// Node reads headers as latin1, but Cloudflare sends place names in UTF-8 (e.g. "São Paulo")
+function getUtf8Header(req, name) {
+  var value = req.headers[name];
+  return value && Buffer.from(value, 'latin1').toString('utf8');
+}
+
+// Where the visitor is: {country, state, city} names, without the unknown ones.
+// Returns undefined if even the country is unknown.
+function getLocation(req) {
+  // Prefer Cloudflare's location. All but cf-ipcountry are only sent when "Add visitor location
   // headers" is on in Cloudflare (Rules > Settings > Managed Transforms).
   var country = req.headers['cf-ipcountry'];
   var region = req.headers['cf-region-code'];
+  var state = getUtf8Header(req, 'cf-region');
+  var city = getUtf8Header(req, 'cf-ipcity');
   if (country == 'XX' || country == 'T1') country = null;  // unknown, Tor
-  if (!country || !region) {
+  if (!country || !city) {
+    // fill in what is missing from geoip, unless it disagrees with Cloudflare
     var loc = geoip.lookup(getIp(req) || '');
-    if (loc && (!country || country == loc.country)) {
+    if (loc && (!country || country == loc.country) && (!region || region == loc.region)) {
       country = loc.country;
       region = loc.region;
+      city = city || loc.city;
     }
   }
-  if (country == 'US' && US_STATES[region]) {
-    return US_STATES[region];
-  }
-  if (country) {
-    try {
-      return countryNames.of(country);
-    } catch (e) {
-      return country;
-    }
-  }
+  if (!country) return;
+  // geoip only has region codes, which mean little outside the US, so those are left out
+  if (country == 'US' && US_STATES[region]) state = US_STATES[region];
+  var location = {country: getCountryName(country)};
+  if (state) location.state = state;
+  if (city) location.city = city;
+  return location;
 }
 
 function logRequest(req, message) {
@@ -255,9 +272,9 @@ async function updateStat(req) {
   var today = moment.tz('America/Los_Angeles').format('YYYY/MM/DD UTC');
   // atomic update, so simultaneous visits don't overwrite each other
   var update = {$inc: {['homepage.' + today]: 1}};
-  var city = getCity(req);
-  if (city) {
-    update.$push = {sources: {city: city, time: new Date()}};
+  var location = getLocation(req);
+  if (location) {
+    update.$push = {sources: {...location, time: new Date()}};
   }
   await Stat.updateOne({}, update);
   await Stat.updateOne({}, {$pull: {sources: {time: {$lt: daysAgo(SOURCE_DAYS)}}}});
@@ -267,14 +284,23 @@ function daysAgo(days) {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 }
 
-// Visits per source over the last given days, most visits first
+// Visits per source over the last given days, most visits first. A source is the city,
+// or the state if the city is unknown, or the country if the state is unknown too.
 function getCityData(sources, days) {
   var cutoff = daysAgo(days);
-  var cities = new Map();
+  var places = new Map();     // full name ("Portland, Oregon") -> {label, data}
   sources.filter(s => s.time >= cutoff).forEach(function(s) {
-    cities.set(s.city, (cities.get(s.city) || 0) + 1);
+    var label = s.city || s.state || s.country;
+    var area = s.city && (s.state || s.country);
+    var name = area ? label + ', ' + area : label;
+    if (!places.has(name)) places.set(name, {label: label, data: 0});
+    places.get(name).data++;
   });
-  var cityData = Array.from(cities, ([label, data]) => ({label: label, data: data}));
+  // show the full name only where the short one is ambiguous, e.g. New York city and state
+  var labelCounts = new Map();
+  places.forEach(p => labelCounts.set(p.label, (labelCounts.get(p.label) || 0) + 1));
+  var cityData = Array.from(places, ([name, p]) =>
+    ({label: labelCounts.get(p.label) > 1 ? name : p.label, data: p.data}));
   cityData.sort((a, b) => b.data - a.data);
   // show the top sources and group the rest
   if (cityData.length > MAX_SOURCES) {
