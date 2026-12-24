@@ -92,15 +92,15 @@ http://vladimirkudinov.com
 }
 
 /* Lines & Bars Buttons */
-#btn-30day, #btn-alltime {
+.btn-range-short, .btn-range-long {
   float: right;
 }
 
-#btn-30day {
+.btn-range-short {
   margin-right: 20px;
 }
 
-#btn-alltime {
+.btn-range-long {
   margin-right: 35px;
 }
 
@@ -135,11 +135,11 @@ http://vladimirkudinov.com
     width: 100%;
   }
 
-  #btn-alltime {
+  .btn-range-long {
     margin-right: 0;
   }
 
-  #btn-30day {
+  .btn-range-short {
     margin-right: 10px;
   }
 }
@@ -171,11 +171,11 @@ http://vladimirkudinov.com
     font-size: 1rem;
   }
 
-  #btn-30day {
+  .btn-range-short {
     margin-right: calc(20 * 100vw / 980);
   }
 
-  #btn-alltime {
+  .btn-range-long {
     margin-right: calc(35 * 100vw / 980);
   }
 
@@ -199,7 +199,7 @@ http://vladimirkudinov.com
   gap: .5rem 1rem;
   align-items: center;
   max-width: 625px;
-  margin: 0 auto;
+  margin: 1rem auto 0;
   font-size: 1rem;
   color: #646464;
 }

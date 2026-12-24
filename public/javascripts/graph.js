@@ -89,6 +89,15 @@ $(document).ready(function () {
     e.preventDefault();
   });
 
+  // Visit source toggle
+  $('#btn-source-10day, #btn-source-30day').on('click', function () {
+    var is10 = this.id === 'btn-source-10day';
+    $('#btn-source-10day').toggleClass('active', is10);
+    $('#btn-source-30day').toggleClass('active', !is10);
+    $('#source-10day').toggle(is10);
+    $('#source-30day').toggle(!is10);
+  });
+
   // Tooltip #################################################
   function showTooltip(x, y, contents) {
     var tip = $('<div id="tooltip">' + contents + '</div>').css({

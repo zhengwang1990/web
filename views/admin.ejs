@@ -12,8 +12,8 @@
         <% var sumVisits = days => visit.slice(-days).reduce((sum, d) => sum + d[1], 0); %>
         <div class="graph-info">
           <span class="visit-summary">今天 <b><%= sumVisits(1) %></b> · 7天 <b><%= sumVisits(7) %></b> · 30天 <b><%= sumVisits(30) %></b> · 1年 <b><%= sumVisits(365) %></b></span>
-          <button id="btn-alltime" type="button" class="btn-sm btn-outline-primary">1年</button>
-          <button id="btn-30day" type="button" class="btn-sm btn-outline-primary active">30天</button>
+          <button id="btn-alltime" type="button" class="btn-sm btn-outline-primary btn-range-long">1年</button>
+          <button id="btn-30day" type="button" class="btn-sm btn-outline-primary btn-range-short active">30天</button>
         </div>
         <div class="graph-container">
           <div id="graph-30day"></div>
@@ -28,16 +28,24 @@
     <div class="card">
       <h4 class="card-header simhei">访问来源</h4>
       <div class="card-body">
+        <div class="graph-info">
+          <button id="btn-source-30day" type="button" class="btn-sm btn-outline-primary btn-range-long">30天</button>
+          <button id="btn-source-10day" type="button" class="btn-sm btn-outline-primary btn-range-short active">10天</button>
+        </div>
+        <% [[10, cityData10], [30, cityData30]].forEach(function([days, cityData]){ %>
         <% var sourceTotal = cityData.reduce((sum, c) => sum + c.data, 0); %>
         <% var sourceMax = Math.max(...cityData.map(c => c.data)); %>
-        <% if (!cityData.length) { %> 暂无数据 <% } %>
-        <div class="source-chart">
-          <% cityData.forEach(function(c){ %>
-          <span class="source-label"><%= c.label %></span>
-          <span class="source-track"><span class="source-bar" style="width: <%= (c.data / sourceMax * 100).toFixed(1) %>%"></span></span>
-          <span class="source-value"><%= c.data %>次 · <%= (c.data / sourceTotal * 100).toFixed(1) %>%</span>
-          <% }); %>
+        <div id="source-<%= days %>day"<% if (days != 10) { %> style="display:none"<% } %>>
+          <% if (!cityData.length) { %> 暂无数据 <% } %>
+          <div class="source-chart">
+            <% cityData.forEach(function(c){ %>
+            <span class="source-label"><%= c.label %></span>
+            <span class="source-track"><span class="source-bar" style="width: <%= (c.data / sourceMax * 100).toFixed(1) %>%"></span></span>
+            <span class="source-value"><%= c.data %>次 · <%= (c.data / sourceTotal * 100).toFixed(1) %>%</span>
+            <% }); %>
+          </div>
         </div>
+        <% }); %>
       </div>
     </div>
   </div>

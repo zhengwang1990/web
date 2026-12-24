@@ -30,8 +30,8 @@ mongoose.connect(process.env.MONGODB).catch(err => console.log(err));
 
 // number of rows in the visit source chart
 const MAX_SOURCES = 10;
-// how many days of visit sources to keep
-const SOURCE_DAYS = 10;
+// how many days of visit sources to keep; the admin page shows up to this many
+const SOURCE_DAYS = 30;
 
 app.use(express.urlencoded({extended: true}));
 app.use(methodOverride('_method'));
@@ -260,11 +260,28 @@ async function updateStat(req) {
     update.$push = {sources: {city: city, time: new Date()}};
   }
   await Stat.updateOne({}, update);
-  await Stat.updateOne({}, {$pull: {sources: {time: {$lt: sourceCutoff()}}}});
+  await Stat.updateOne({}, {$pull: {sources: {time: {$lt: daysAgo(SOURCE_DAYS)}}}});
 }
 
-function sourceCutoff() {
-  return new Date(Date.now() - SOURCE_DAYS * 24 * 60 * 60 * 1000);
+function daysAgo(days) {
+  return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+}
+
+// Visits per source over the last given days, most visits first
+function getCityData(sources, days) {
+  var cutoff = daysAgo(days);
+  var cities = new Map();
+  sources.filter(s => s.time >= cutoff).forEach(function(s) {
+    cities.set(s.city, (cities.get(s.city) || 0) + 1);
+  });
+  var cityData = Array.from(cities, ([label, data]) => ({label: label, data: data}));
+  cityData.sort((a, b) => b.data - a.data);
+  // show the top sources and group the rest
+  if (cityData.length > MAX_SOURCES) {
+    var rest = cityData.splice(MAX_SOURCES - 1);
+    cityData.push({label: '其他', data: rest.reduce((sum, c) => sum + c.data, 0)});
+  }
+  return cityData;
 }
 
 // admin page
@@ -282,30 +299,11 @@ app.get('/admin', isLoggedIn, async function(req, res) {
   // skip the days before the first recorded visit
   var first = visit.findIndex(d => d[1] > 0);
   visit = first < 0 ? visit.slice(-30) : visit.slice(Math.min(first, visit.length - 30));
-  var cities = new Map();
-  var recent = stat.sources.filter(s => s.time >= sourceCutoff());
-  for(var i = 0; i < recent.length; i++) {
-    var city = recent[i].city;
-    var value = cities.get(city)
-    if (!value) {
-      cities.set(city, 1);
-    } else {
-      cities.set(city, value+1);
-    }
-  }
-  var cityData = new Array();
-  cities.forEach(function(data, label) {
-    cityData.push({'label': label, 'data': data});
-  });
-  cityData.sort(function(a, b) {return b.data - a.data});
-  // show the top sources and group the rest
-  if (cityData.length > MAX_SOURCES) {
-    var rest = cityData.splice(MAX_SOURCES - 1);
-    cityData.push({'label': '其他', 'data': rest.reduce((sum, c) => sum + c.data, 0)});
-  }
   res.render('admin.ejs',
              {profiles: profiles, info: info, visit: visit,
-              title: title, cityData: cityData});
+              title: title,
+              cityData10: getCityData(stat.sources, 10),
+              cityData30: getCityData(stat.sources, SOURCE_DAYS)});
 });
 
 // edit info GET form
