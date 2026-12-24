@@ -25,6 +25,15 @@
     }
   }
 
+  // Scroll to the profile without adding #profile-... to the URL
+  links.forEach(function(link, i) {
+    link.addEventListener('click', function(e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;  // open in new tab/window
+      e.preventDefault();
+      cards[i].scrollIntoView();
+    });
+  });
+
   window.addEventListener('scroll', update, {passive: true});
   window.addEventListener('resize', update);
   update();

@@ -39,17 +39,22 @@ app.use(express.static('public'));
 // flash messages stored in the session (replaces the unmaintained connect-flash)
 app.use(function(req, res, next) {
   req.flash = function(type, msg) {
-    var msgs = req.session.flash = req.session.flash || {};
     if (type && msg) {
+      var msgs = req.session.flash = req.session.flash || {};
       return (msgs[type] = msgs[type] || []).push(...[].concat(msg));
     }
+    // Only reading: don't touch the session when there are no messages, otherwise every
+    // visitor would get a session that stays in memory.
+    var saved = req.session.flash;
+    if (!saved) return type ? [] : {};
     if (type) {
-      var arr = msgs[type] || [];
-      delete msgs[type];
+      var arr = saved[type] || [];
+      delete saved[type];
+      if (Object.keys(saved).length == 0) delete req.session.flash;
       return arr;
     }
-    req.session.flash = {};
-    return msgs;
+    delete req.session.flash;
+    return saved;
   };
   next();
 });
@@ -171,20 +176,26 @@ const US_STATES = {
 const countryNames = new Intl.DisplayNames(['en'], {type: 'region'});
 
 function getCity(req) {
-  var ip = getIp(req);
-  if (ip) {
-    var loc = geoip.lookup(ip);
-    if (loc) {
-      if (loc.country == 'US' && US_STATES[loc.region]) {
-        return US_STATES[loc.region];
-      }
-      if (loc.country) {
-        try {
-          return countryNames.of(loc.country);
-        } catch (e) {
-          return loc.country;
-        }
-      }
+  // Prefer Cloudflare's location. cf-region-code is only sent when "Add visitor location
+  // headers" is on in Cloudflare (Rules > Settings > Managed Transforms).
+  var country = req.headers['cf-ipcountry'];
+  var region = req.headers['cf-region-code'];
+  if (country == 'XX' || country == 'T1') country = null;  // unknown, Tor
+  if (!country || !region) {
+    var loc = geoip.lookup(getIp(req) || '');
+    if (loc && (!country || country == loc.country)) {
+      country = loc.country;
+      region = loc.region;
+    }
+  }
+  if (country == 'US' && US_STATES[region]) {
+    return US_STATES[region];
+  }
+  if (country) {
+    try {
+      return countryNames.of(country);
+    } catch (e) {
+      return country;
     }
   }
 }
@@ -231,23 +242,13 @@ function renderAccessPage(req, res, info) {
 
 async function renderHomePage(req, res, info) {
   // update stat
-  if (!isBot(req)) {
-    updateStat(req).catch(err => console.log(err));
-  }
+  updateStat(req).catch(err => console.log(err));
   var profiles = await Profile.find({});
   logRequest(req, 'Render home page');
   var poem = poems[Math.floor(Math.random()*poems.length)];
   res.render('index.ejs',
              {profiles: profiles, info: info, poem: poem,
               header: header, title: title});
-}
-
-// Bots, link previews and scripts that identify themselves (or send no user agent).
-// Cubot is a phone brand, not a bot.
-const BOT_PATTERN = /(?<!cu)bot|crawl|spider|slurp|facebookexternalhit|headless|lighthouse|curl|wget|python|go-http-client|\+https?:/i;
-function isBot(req) {
-  var agent = req.headers['user-agent'];
-  return !agent || BOT_PATTERN.test(agent);
 }
 
 async function updateStat(req) {
