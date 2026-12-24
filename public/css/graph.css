@@ -21,7 +21,7 @@ http://vladimirkudinov.com
 }
 
 /* Gradinet and Rounded Corners */
-.graph-container, #tooltip, .graph-info a {
+.graph-container, #tooltip {
   background: #ffffff;
   background: -moz-linear-gradient(top,  #ffffff 0%, #f9f9f9 100%);
   background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#ffffff), color-stop(100%,#f9f9f9));
@@ -62,7 +62,7 @@ http://vladimirkudinov.com
 }
 
 /* Text Styles */
-#tooltip, .graph-info a {
+#tooltip {
   height: 20px;
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-weight: bold;
@@ -90,38 +90,6 @@ http://vladimirkudinov.com
   height: auto;
   white-space: nowrap;
 }
-
-/* Links */
-.graph-info a {
-  position: relative;
-  display: inline-block;
-  float: left;
-  padding: 7px 10px 5px 30px;
-  margin-right: 10px;
-  text-decoration: none;
-  cursor: default;
-}
-
-/* Color Circle for Links */
-.graph-info a:before {
-  position: absolute;
-  display: block;
-  content: '';
-  width: 8px;
-  height: 8px;
-  top: 13px;
-  left: 13px;
-  -webkit-border-radius: 5px;
-  -moz-border-radius: 5px;
-  border-radius: 5px;
-}
-
-/* Colors For each Link */
-.graph-info .visitors { border-bottom: 2px solid #71c73e; }
-.graph-info .returning { border-bottom: 2px solid #77b7c5; }
-
-.graph-info .visitors:before { background: #71c73e; }
-.graph-info .returning:before { background: #77b7c5; }
 
 /* Lines & Bars Buttons */
 #btn-30day, #btn-alltime {

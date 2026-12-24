@@ -5,6 +5,70 @@ function uploadFailed(type, message) {
     alert("错误: " + message);
 }
 
+// =================== [ Saving ]==============================================
+// Saving during an upload would leave the file out, so block it until uploads finish
+var uploading = 0;
+var submitBtn = $("form input[type=submit]");
+var submitText = submitBtn.val();
+
+function updateSubmitButton() {
+    submitBtn.prop("disabled", uploading > 0).val(uploading > 0 ? "正在上传..." : submitText);
+}
+
+function uploadStarted() {
+    uploading++;
+    updateSubmitButton();
+}
+
+function uploadFinished() {
+    uploading--;
+    updateSubmitButton();
+}
+
+function getImages() {
+    return $("#image_row img").map((i, el) => $(el).attr("src")).get().join(";");
+}
+
+function getVideos() {
+    return $("#video_row source").map((i, el) => $(el).attr("src")).get().join(";");
+}
+
+// Warn before leaving with unsaved changes
+const LEAVE_MESSAGE = "资料还没有保存，确定要离开吗？";
+var savedState;     // set at the end of this file, once the form is ready
+var leaving = false;
+
+function formState() {
+    return JSON.stringify([$("#name").val(), $("#description").val(), $("#lastday").val(),
+                           getImages(), getVideos()]);
+}
+
+function hasUnsavedChanges() {
+    return uploading > 0 || formState() !== savedState;
+}
+
+// iOS Safari doesn't show the beforeunload warning, so ask when a link is clicked too
+$(".bottom-buttons a").on("click", function(e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;  // opens in a new tab/window
+    if (!hasUnsavedChanges()) return;
+    if (confirm(LEAVE_MESSAGE)) {
+        leaving = true;
+    } else {
+        e.preventDefault();
+    }
+});
+
+window.addEventListener("beforeunload", function(e) {
+    if (leaving || !hasUnsavedChanges()) return;
+    e.preventDefault();
+    e.returnValue = LEAVE_MESSAGE;  // older browsers; most show their own text
+});
+
+// coming back with the back button can restore this page as it was left
+window.addEventListener("pageshow", function() {
+    leaving = false;
+});
+
 // =================== [ Images ]==============================================
 var existing_images = new Set();
 $("#image_row img").each(function(){
@@ -30,28 +94,10 @@ $(".upload-image-btn").on("click", function (){
 });
 
 $("form").submit(function() {
-    var images = [];
-    $("#image_row img").each(function(){
-        images.push($(this).attr("src"));
-    });
-    var str_img = "";
-    images.forEach(function(image){
-        str_img += image;
-        str_img += ";";
-    });
-    $("#images").val(str_img.slice(0,-1));
-
-    var videos = [];
-    $("#video_row source").each(function(){
-        videos.push($(this).attr("src"));
-    });
-    var str_video = "";
-    videos.forEach(function(video){
-        str_video += video;
-        str_video += ";";
-    });
-    $("#videos").val(str_video.slice(0,-1));
-
+    if (uploading > 0) return false;
+    $("#images").val(getImages());
+    $("#videos").val(getVideos());
+    leaving = true;
     return true;
 });
 
@@ -84,6 +130,7 @@ $("#upload-image-input").on("change", function(){
             uploadCompleteSize = 70;
         }
 
+        uploadStarted();
         $.ajax({
             url: "/upload_image",
             type: "POST",
@@ -96,11 +143,13 @@ $("#upload-image-input").on("change", function(){
                 $("#image-progress-bar").text("100%");
                 $("#image-progress-bar").width("100%");
                 setTimeout(() => {
+                    uploadFinished();
                     reloadimage(data);
                 }, 200);
             },
             error: function(xhr) {
                 clearInterval(progressInterval);
+                uploadFinished();
                 uploadFailed("image", xhr.responseText || "上传失败，请重试");
             },
             xhr: function() {
@@ -203,6 +252,7 @@ $("#upload-video-input").on("change", function(){
         // Variable to hold the progress interval ID
         let progressInterval;
 
+        uploadStarted();
         $.ajax({
             url: "/upload_video",
             type: "POST",
@@ -215,11 +265,13 @@ $("#upload-video-input").on("change", function(){
                 $("#video-progress-bar").text("100%");
                 $("#video-progress-bar").width("100%");
                 setTimeout(() => {
+                    uploadFinished();
                     reloadvideo(data);
                 }, 200);
             },
             error: function(xhr) {
                 clearInterval(progressInterval);
+                uploadFinished();
                 uploadFailed("video", xhr.responseText || "上传失败，请重试");
             },
             xhr: function() {
@@ -345,3 +397,5 @@ document.addEventListener('DOMContentLoaded', function() {
   // Run once on page load to set the correct height for pre-filled content
   autoExpand(textarea);
 });
+
+savedState = formState();

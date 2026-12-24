@@ -35,7 +35,7 @@
     <div class="card-body">
       <h4 class="card-text simsun"> <%= profile.description %> </h4>
     </div>
-    <% if (info.enable_lastday) { %>
+    <% if (info.enable_lastday && profile.lastday) { %>
     <div class="my-card-body align-left">
       <span class="plain-btn">
         <i class="fa fa-calendar-alt"></i> &thinsp;
