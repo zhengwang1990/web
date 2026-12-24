@@ -1,85 +1,74 @@
 $(document).ready(function () {
 
-  // On phones the charts are drawn at the size they had when the page was laid out
-  // 980px wide and scaled to the screen (see graph.css), so scale points and lines too.
-  var scale = window.innerWidth < 576 ? window.innerWidth / 980 : 1;
-  // flot picks the number of ticks from the drawing size; use the unscaled size.
-  var xticks = 0.3 * Math.sqrt($('#graph-30day').width() / scale);
-  var yticks = 0.3 * Math.sqrt($('#graph-30day').height() / scale);
-
   // one entry per day, oldest first
   var data_30day = [{color: data_alltime[0].color, data: data_alltime[0].data.slice(-30)}];
   var radius_alltime = Math.max(Math.min(5, 5*30/data_alltime[0].data.length), 1);
   var min_tick_size = Math.max(Math.floor(data_alltime[0].data.length/6), 1);
 
-  // 30day Graph #############################################
-  $.plot($('#graph-30day'), data_30day, {
-    series: {
-      points: {
-        show: true,
-        radius: 5 * scale,
-        lineWidth: 2 * scale
-      },
-      lines: {
-        show: true,
-        lineWidth: 2 * scale,
-        fill: 0.15
-      },
-      shadowSize: 0
-    },
-    grid: {
-      color: '#646464',
-      borderColor: 'transparent',
-      borderWidth: 20 * scale,
-      hoverable: true
-    },
-    yaxis: {
-      min: 0,
-      tickDecimals: 0,
-      ticks: scale < 1 ? yticks : null
-    },
-    xaxis: {
-      mode: "time",
-      ticks: scale < 1 ? xticks : null,
-      minTickSize: [1, "day"],
-      timeformat: "%m/%d"
-    },
-  });
+  function drawGraph(graph, data, radius, minTickDays, timeformat) {
+    // On phones the charts are drawn at the size they had when the page was laid out
+    // 980px wide and scaled to the screen (see graph.css), so scale points and lines too.
+    var scale = window.innerWidth < 576 ? window.innerWidth / 980 : 1;
+    // flot picks the number of ticks from the drawing size; use the unscaled size.
+    var xticks = 0.3 * Math.sqrt(graph.width() / scale);
+    var yticks = 0.3 * Math.sqrt(graph.height() / scale);
 
-  // alltime Graph ##############################################
-  $.plot($('#graph-alltime'), data_alltime, {
-    series: {
-      points: {
-        show: true,
-        radius: radius_alltime * scale,
-        lineWidth: 2 * scale
+    $.plot(graph, data, {
+      series: {
+        points: {
+          show: true,
+          radius: radius * scale,
+          lineWidth: 2 * scale
+        },
+        lines: {
+          show: true,
+          lineWidth: 2 * scale,
+          fill: 0.15
+        },
+        shadowSize: 0
       },
-      lines: {
-        show: true,
-        lineWidth: 2 * scale,
-        fill: 0.15
+      grid: {
+        color: '#646464',
+        borderColor: 'transparent',
+        borderWidth: 20 * scale,
+        hoverable: true
       },
-      shadowSize: 0
-    },
-    grid: {
-      color: '#646464',
-      borderColor: 'transparent',
-      borderWidth: 20 * scale,
-      hoverable: true
-    },
-    yaxis: {
-      min: 0,
-      tickDecimals: 0,
-      ticks: scale < 1 ? yticks : null
-    },
-    xaxis: {
-      mode: "time",
-      ticks: scale < 1 ? xticks : null,
-      minTickSize: [min_tick_size, "day"],
-      timeformat: "%m/%d/%Y"
-    },
-  });
+      yaxis: {
+        min: 0,
+        tickDecimals: 0,
+        ticks: scale < 1 ? yticks : null
+      },
+      xaxis: {
+        mode: "time",
+        ticks: scale < 1 ? xticks : null,
+        minTickSize: [minTickDays, "day"],
+        timeformat: timeformat
+      },
+    });
+  }
 
+  function drawGraphs() {
+    $('#tooltip').remove();
+    // flot can't measure labels in a hidden element, so show both while drawing
+    var hidden = $('#graph-30day, #graph-alltime').filter(':hidden').show();
+    drawGraph($('#graph-30day'), data_30day, 5, 1, "%m/%d");
+    drawGraph($('#graph-alltime'), data_alltime, radius_alltime, min_tick_size, "%m/%d/%Y");
+    hidden.hide();
+  }
+  drawGraphs();
+
+  // Redraw at the new size when the window is resized or the phone is rotated.
+  // Phones also fire resize when the address bar hides, so only react to the width.
+  var drawnWidth = window.innerWidth;
+  var resizeTimer = null;
+  $(window).on('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      if (window.innerWidth === drawnWidth) return;
+      drawnWidth = window.innerWidth;
+      drawGraphs();
+    }, 100);
+  });
 
   // Graph Toggle ############################################
   $('#graph-alltime').hide();

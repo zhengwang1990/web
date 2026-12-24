@@ -18,8 +18,16 @@
   <div style="margin: 1.5625rem 0 1.5625rem 0;"></div>
   <% } %>
 
+  <% if (profiles.length > 1) { %>
+  <nav class="profile-nav" aria-label="资料导航">
+    <% profiles.forEach(function(profile, i){ %>
+    <a href="#profile-<%= profile._id %>"><b><%= i+1 %></b><%= profile.name %></a>
+    <% }); %>
+  </nav>
+  <% } %>
+
   <% profiles.forEach(function(profile, i){ %>
-  <div class="card">
+  <div class="card profile-card" id="profile-<%= profile._id %>">
     <h4 class="card-header simhei zero-padding">
       <span class="left-card-header"><b><%= i+1 %></b></span>
       <span class="right-card-header"><%= profile.name %></span>
@@ -65,7 +73,7 @@
             <% profile.images.forEach(function(image, j){ %>
             <div class="col-lg-6 col-md-12">
               <p id="<%= "para" + String(i) + "_" + String(j) %>">
-                <img src="<%= image %>" class="img-thumbnail" alt="<%= profile.name %>" loading="lazy">
+                <img src="<%= image %>" class="img-thumbnail" alt="<%= profile.name %>">
               </p>
             </div>
             <% }); %>
@@ -108,4 +116,5 @@
 <script src="https://code.jquery.com/jquery-2.2.4.min.js" integrity="sha256-BbhdlvQf/xTY9gja0Dq3HiwQF8LaCRTXxZKRutelT44=" crossorigin="anonymous"></script>
 <script src="/javascripts/thumbs.js"></script>
 <script src="/javascripts/lastday.js"></script>
+<script src="/javascripts/profile-nav.js"></script>
 <%- include ("partials/footer.ejs") %>
