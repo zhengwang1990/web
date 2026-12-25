@@ -32,13 +32,13 @@
           <button id="btn-source-30day" type="button" class="btn-sm btn-outline-primary btn-range-long">30天</button>
           <button id="btn-source-10day" type="button" class="btn-sm btn-outline-primary btn-range-short active">10天</button>
         </div>
-        <% [[10, cityData10], [30, cityData30]].forEach(function([days, cityData]){ %>
-        <% var sourceTotal = cityData.reduce((sum, c) => sum + c.data, 0); %>
-        <% var sourceMax = Math.max(...cityData.map(c => c.data)); %>
+        <% [[10, locationData10], [30, locationData30]].forEach(function([days, locationData]){ %>
+        <% var sourceTotal = locationData.reduce((sum, c) => sum + c.data, 0); %>
+        <% var sourceMax = Math.max(...locationData.map(c => c.data)); %>
         <div id="source-<%= days %>day"<% if (days != 10) { %> style="display:none"<% } %>>
-          <% if (!cityData.length) { %> 暂无数据 <% } %>
+          <% if (!locationData.length) { %> 暂无数据 <% } %>
           <div class="source-chart">
-            <% cityData.forEach(function(c){ %>
+            <% locationData.forEach(function(c){ %>
             <span class="source-label"><%= c.label %></span>
             <span class="source-track"><span class="source-bar" style="width: <%= (c.data / sourceMax * 100).toFixed(1) %>%"></span></span>
             <span class="source-value"><%= c.data %>次 · <%= (c.data / sourceTotal * 100).toFixed(1) %>%</span>

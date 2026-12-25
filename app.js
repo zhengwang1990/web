@@ -284,30 +284,24 @@ function daysAgo(days) {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 }
 
-// Visits per source over the last given days, most visits first. A source is the city,
-// or the state if the city is unknown, or the country if the state is unknown too.
-function getCityData(sources, days) {
+// Visits per source over the last given days, most visits first. A source is the state,
+// or the country if the state is unknown. The city is saved but not shown for now.
+function getLocationData(sources, days) {
   var cutoff = daysAgo(days);
-  var places = new Map();     // full name ("Portland, Oregon") -> {label, data}
-  sources.filter(s => s.time >= cutoff).forEach(function(s) {
-    var label = s.city || s.state || s.country;
-    var area = s.city && (s.state || s.country);
-    var name = area ? label + ', ' + area : label;
-    if (!places.has(name)) places.set(name, {label: label, data: 0});
-    places.get(name).data++;
+  var counts = new Map();     // source name -> visits
+  // old entries without a country are skipped
+  sources.filter(s => s.time >= cutoff && s.country).forEach(function(s) {
+    var label = s.state || s.country;
+    counts.set(label, (counts.get(label) || 0) + 1);
   });
-  // show the full name only where the short one is ambiguous, e.g. New York city and state
-  var labelCounts = new Map();
-  places.forEach(p => labelCounts.set(p.label, (labelCounts.get(p.label) || 0) + 1));
-  var cityData = Array.from(places, ([name, p]) =>
-    ({label: labelCounts.get(p.label) > 1 ? name : p.label, data: p.data}));
-  cityData.sort((a, b) => b.data - a.data);
+  var locationData = Array.from(counts, ([label, data]) => ({label: label, data: data}));
+  locationData.sort((a, b) => b.data - a.data);
   // show the top sources and group the rest
-  if (cityData.length > MAX_SOURCES) {
-    var rest = cityData.splice(MAX_SOURCES - 1);
-    cityData.push({label: '其他', data: rest.reduce((sum, c) => sum + c.data, 0)});
+  if (locationData.length > MAX_SOURCES) {
+    var rest = locationData.splice(MAX_SOURCES - 1);
+    locationData.push({label: '其他', data: rest.reduce((sum, c) => sum + c.data, 0)});
   }
-  return cityData;
+  return locationData;
 }
 
 // admin page
@@ -328,8 +322,8 @@ app.get('/admin', isLoggedIn, async function(req, res) {
   res.render('admin.ejs',
              {profiles: profiles, info: info, visit: visit,
               title: title,
-              cityData10: getCityData(stat.sources, 10),
-              cityData30: getCityData(stat.sources, SOURCE_DAYS)});
+              locationData10: getLocationData(stat.sources, 10),
+              locationData30: getLocationData(stat.sources, SOURCE_DAYS)});
 });
 
 // edit info GET form
